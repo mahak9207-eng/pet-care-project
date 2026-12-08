@@ -1,10 +1,15 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { PawPrint, PhoneCall, ShieldAlert, Heart, RefreshCw } from 'lucide-react';
 import { usePetCare } from '../context/PetCareContext';
 
 export const Footer = () => {
   const { resetToSampleData } = usePetCare();
+  const location = useLocation();
+
+  if (location.pathname.startsWith('/admin')) {
+    return null;
+  }
 
   const handleReset = () => {
     if (window.confirm('Reset all pet profiles, records, and appointments back to original demonstration sample data?')) {

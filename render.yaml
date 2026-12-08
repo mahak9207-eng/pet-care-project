@@ -1,9 +1,26 @@
 services:
+  # 1. Backend API Service (Express + MongoDB Atlas)
+  - type: web
+    name: petcare360-api
+    env: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_URL
+        value: "*"
+
+  # 2. Frontend React Static Site
   - type: web
     name: petcare360
     env: static
-    buildCommand: npm run build
+    buildCommand: npm install && npm run build
     staticPublishPath: ./dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false
     routes:
       - type: rewrite
         source: /*

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
   PawPrint,
   Home,
@@ -17,6 +17,12 @@ import { usePetCare } from '../context/PetCareContext';
 export const Navbar = ({ onOpenAddPetModal, onOpenBookingModal }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { pets, reminders } = usePetCare();
+  const location = useLocation();
+
+  // Never render the public user navbar on Admin routes
+  if (location.pathname.startsWith('/admin')) {
+    return null;
+  }
 
   const pendingRemindersCount = reminders.filter(r => !r.completed).length;
 

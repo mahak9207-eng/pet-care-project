@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import { PetCareProvider, usePetCare } from './context/PetCareContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -11,6 +11,7 @@ import { VetDirectory } from './pages/VetDirectory';
 import { PetProfiles } from './pages/PetProfiles';
 import { Appointments } from './pages/Appointments';
 import { AIInsights } from './pages/AIInsights';
+import { AdminPanel } from './pages/AdminPanel';
 
 // Icons
 import {
@@ -26,6 +27,8 @@ import {
 function AppContent() {
   const { pets, clinics, addPet, addHealthRecord, bookAppointment } = usePetCare();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
 
   // Modals state
   const [isAddPetOpen, setIsAddPetOpen] = useState(false);
@@ -166,13 +169,15 @@ function AppContent() {
 
   return (
     <div className="app-container">
-      <Navbar
-        onOpenAddPetModal={() => setIsAddPetOpen(true)}
-        onOpenBookingModal={() => {
-          setBookingClinicPrefill(null);
-          setIsBookingOpen(true);
-        }}
-      />
+      {!isAdminRoute && (
+        <Navbar
+          onOpenAddPetModal={() => setIsAddPetOpen(true)}
+          onOpenBookingModal={() => {
+            setBookingClinicPrefill(null);
+            setIsBookingOpen(true);
+          }}
+        />
+      )}
 
       <main className="main-content">
         <Routes>
@@ -214,10 +219,20 @@ function AppContent() {
             path="/ai-insights"
             element={<AIInsights />}
           />
+          <Route
+            path="/admin"
+            element={
+              <AdminPanel
+                onOpenAddPetModal={() => setIsAddPetOpen(true)}
+                onOpenAddRecordModal={openAddRecordForPet}
+                onOpenBookingModal={() => setIsBookingOpen(true)}
+              />
+            }
+          />
         </Routes>
       </main>
 
-      <Footer />
+      {!isAdminRoute && <Footer />}
 
       {/* MODAL 1: CREATE PET PROFILE (Functional Req 1) */}
       <Modal
