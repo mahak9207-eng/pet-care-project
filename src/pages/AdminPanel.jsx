@@ -57,8 +57,9 @@ export const AdminPanel = ({ onOpenAddPetModal, onOpenAddRecordModal, onOpenBook
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     return sessionStorage.getItem('petcare_admin_auth') === 'true';
   });
-  const [loginEmail, setLoginEmail] = useState('admin@petcare360.in');
-  const [loginPassword, setLoginPassword] = useState('admin123');
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState('');
 
   // Admin navigation tab
@@ -132,13 +133,16 @@ export const AdminPanel = ({ onOpenAddPetModal, onOpenAddRecordModal, onOpenBook
       setIsAuthenticated(true);
       setLoginError('');
     } else {
-      setLoginError('Invalid credentials. Use admin@petcare360.in / admin123');
+      setLoginError('Invalid admin email or password. Please try again.');
     }
   };
 
   const handleLogout = () => {
     sessionStorage.removeItem('petcare_admin_auth');
     setIsAuthenticated(false);
+    setLoginEmail('');
+    setLoginPassword('');
+    setShowPassword(false);
   };
 
   const handleAddClinicSubmit = (e) => {
@@ -258,7 +262,7 @@ export const AdminPanel = ({ onOpenAddPetModal, onOpenAddRecordModal, onOpenBook
             </div>
             <h1 style={{ fontSize: '1.6rem', marginBottom: '0.35rem' }}>PetCare360 Admin Panel</h1>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-              Centralized MongoDB Atlas Control Center for all portal pages.
+              Authorized administrator access only. Sign in with your credentials to manage website content and database records.
             </p>
           </div>
 
@@ -268,12 +272,15 @@ export const AdminPanel = ({ onOpenAddPetModal, onOpenAddRecordModal, onOpenBook
             </div>
           )}
 
-          <form onSubmit={handleLogin}>
+          <form onSubmit={handleLogin} autoComplete="off">
             <div className="form-group">
-              <label className="form-label">Admin Email</label>
+              <label className="form-label" style={{ fontSize: '0.78rem', letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+                Admin Email
+              </label>
               <input
                 type="email"
                 className="form-input"
+                placeholder="Enter admin email"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
                 required
@@ -281,40 +288,51 @@ export const AdminPanel = ({ onOpenAddPetModal, onOpenAddRecordModal, onOpenBook
             </div>
 
             <div className="form-group">
-              <label className="form-label">Admin Password</label>
-              <input
-                type="password"
-                className="form-input"
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                required
-              />
+              <label className="form-label" style={{ fontSize: '0.78rem', letterSpacing: '0.05em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+                Password
+              </label>
+              <div style={{ position: 'relative' }}>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  className="form-input"
+                  placeholder="Enter admin password"
+                  style={{ paddingRight: '4.25rem' }}
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(prev => !prev)}
+                  style={{
+                    position: 'absolute',
+                    right: '0.85rem',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    color: 'var(--text-muted)',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    padding: '0.2rem 0.3rem'
+                  }}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
             </div>
 
-            <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '0.8rem' }}>
+            <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '0.8rem', marginTop: '0.35rem' }}>
               <ShieldCheck size={18} />
-              <span>Sign In to Admin Dashboard</span>
+              <span>Sign In to Admin Panel</span>
             </button>
           </form>
-
-          <div
-            style={{
-              marginTop: '1.25rem',
-              padding: '0.85rem',
-              background: 'var(--primary-light)',
-              borderRadius: '10px',
-              fontSize: '0.82rem',
-              color: '#0f766e',
-              textAlign: 'center'
-            }}
-          >
-            Demo Credentials pre-filled: <strong>admin@petcare360.in</strong> / <strong>admin123</strong>
-          </div>
 
           <div style={{ textAlign: 'center', marginTop: '1.25rem' }}>
             <Link to="/" style={{ fontSize: '0.875rem', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontWeight: 600 }}>
               <ArrowLeft size={15} />
-              <span>Back to Public Website</span>
+              <span>Back to PetCare360 Website</span>
             </Link>
           </div>
         </div>
