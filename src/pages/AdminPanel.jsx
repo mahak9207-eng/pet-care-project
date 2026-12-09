@@ -411,8 +411,8 @@ export const AdminPanel = ({ onOpenAddPetModal, onOpenAddRecordModal, onOpenBook
         style={{
           marginBottom: '1.75rem',
           padding: '1.25rem 1.5rem',
-          background: dbStatus === 'mongodb' ? '#ecfdf5' : '#fffbeb',
-          borderColor: dbStatus === 'mongodb' ? '#6ee7b7' : '#fcd34d'
+          background: dbStatus === 'mongodb' ? '#ecfdf5' : dbStatus === 'checking' ? '#eff6ff' : '#fffbeb',
+          borderColor: dbStatus === 'mongodb' ? '#6ee7b7' : dbStatus === 'checking' ? '#93c5fd' : '#fcd34d'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
@@ -422,7 +422,7 @@ export const AdminPanel = ({ onOpenAddPetModal, onOpenAddRecordModal, onOpenBook
                 width: '44px',
                 height: '44px',
                 borderRadius: '12px',
-                background: dbStatus === 'mongodb' ? '#10b981' : '#f59e0b',
+                background: dbStatus === 'mongodb' ? '#10b981' : dbStatus === 'checking' ? '#3b82f6' : '#f59e0b',
                 color: 'white',
                 display: 'flex',
                 alignItems: 'center',
@@ -434,19 +434,27 @@ export const AdminPanel = ({ onOpenAddPetModal, onOpenAddRecordModal, onOpenBook
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                <strong style={{ fontSize: '1.05rem', color: dbStatus === 'mongodb' ? '#065f46' : '#92400e' }}>
+                <strong style={{ fontSize: '1.05rem', color: dbStatus === 'mongodb' ? '#065f46' : dbStatus === 'checking' ? '#1e40af' : '#92400e' }}>
                   {dbStatus === 'mongodb'
                     ? 'MongoDB Atlas Live Connected'
-                    : 'LocalStorage Fallback Mode (MongoDB Atlas Not Connected Yet)'}
+                    : dbStatus === 'checking'
+                      ? 'Connecting to Render Backend & MongoDB Atlas...'
+                      : 'LocalStorage Fallback Mode (MongoDB Atlas Not Connected Yet)'}
                 </strong>
-                <span className={`badge ${dbStatus === 'mongodb' ? 'badge-success' : 'badge-warning'}`}>
-                  {dbStatus === 'mongodb' ? `DB: ${dbInfo.databaseName || 'petcare360'}` : 'Waiting for Atlas URI'}
+                <span className={`badge ${dbStatus === 'mongodb' ? 'badge-success' : dbStatus === 'checking' ? 'badge-info' : 'badge-warning'}`}>
+                  {dbStatus === 'mongodb'
+                    ? `DB: ${dbInfo.databaseName || 'petcare360'}`
+                    : dbStatus === 'checking'
+                      ? 'Waking Up Server (up to 45s)'
+                      : 'Waiting for Backend / Atlas URI'}
                 </span>
               </div>
-              <div style={{ fontSize: '0.84rem', color: dbStatus === 'mongodb' ? '#047857' : '#b45309', marginTop: '2px' }}>
+              <div style={{ fontSize: '0.84rem', color: dbStatus === 'mongodb' ? '#047857' : dbStatus === 'checking' ? '#1d4ed8' : '#b45309', marginTop: '2px' }}>
                 {dbStatus === 'mongodb'
                   ? `API Endpoint: ${dbInfo.apiUrl} • Total Synced Documents: ${stats.totalDocuments} • Last Synced: ${dbInfo.lastSyncedAt || 'Just now'}`
-                  : `${dbInfo.error || 'Start the backend server and paste your MongoDB Atlas MONGODB_URI inside server/.env to persist live to MongoDB Atlas.'}`}
+                  : dbStatus === 'checking'
+                    ? `Calling ${dbInfo.apiUrl}/health — Free Render backend wakes up automatically in 30–50 seconds.`
+                    : `${dbInfo.error || 'Backend unavailable'} • API: ${dbInfo.apiUrl}`}
               </div>
             </div>
           </div>

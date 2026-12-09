@@ -1,5 +1,5 @@
 import express from 'express';
-import { getDbStatus } from '../config/db.js';
+import { connectDB, getDbStatus } from '../config/db.js';
 import { Pet } from '../models/Pet.js';
 import { Clinic } from '../models/Clinic.js';
 import { Appointment } from '../models/Appointment.js';
@@ -10,13 +10,28 @@ import { seedDatabase } from '../seedHelper.js';
 
 const router = express.Router();
 
+// Helper: lazily reconnect to MongoDB Atlas if initial startup connection failed (e.g., IP whitelist updated later)
+const ensureDbConnected = async () => {
+  if (getDbStatus().connected) return true;
+  const connected = await connectDB();
+  if (connected) {
+    try {
+      await seedDatabase({ force: false });
+    } catch (err) {
+      console.warn('Auto-seed after reconnect warning:', err.message);
+    }
+  }
+  return connected;
+};
+
 // Middleware: Ensure MongoDB Atlas is connected before DB operations
-const requireDb = (req, res, next) => {
+const requireDb = async (req, res, next) => {
+  await ensureDbConnected();
   const status = getDbStatus();
   if (!status.connected) {
     return res.status(503).json({
       success: false,
-      message: 'MongoDB Atlas is not connected. Add MONGODB_URI to server/.env and restart server.',
+      message: status.error || 'MongoDB Atlas is not connected.',
       db: status
     });
   }
@@ -32,8 +47,9 @@ const formatAppointment = (doc) => {
   };
 };
 
-// 1. Health & MongoDB Atlas Status Endpoint
-router.get('/health', (req, res) => {
+// 1. Health & MongoDB Atlas Status Endpoint (auto-retries Atlas if disconnected)
+router.get('/health', async (req, res) => {
+  await ensureDbConnected();
   const db = getDbStatus();
   res.json({
     success: true,

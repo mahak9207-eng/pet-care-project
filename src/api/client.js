@@ -1,8 +1,15 @@
-const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '');
+const isLocalhost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
-const request = async (endpoint, options = {}) => {
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL ||
+  (isLocalhost ? 'http://localhost:5000/api' : 'https://petcare360-api.onrender.com/api')
+).replace(/\/$/, '');
+
+const request = async (endpoint, options = {}, timeoutMs = 65000) => {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 8000);
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
@@ -27,11 +34,11 @@ const request = async (endpoint, options = {}) => {
 export const apiClient = {
   baseUrl: API_BASE_URL,
 
-  // Health & DB connection status
-  getHealth: () => request('/health'),
+  // Health & DB connection status (65s timeout to allow Render Free Web Service cold-start wake-up)
+  getHealth: () => request('/health', {}, 65000),
 
   // Bulk load all collections
-  getAllData: () => request('/all'),
+  getAllData: () => request('/all', {}, 65000),
 
   // Pets
   createPet: (pet) => request('/pets', { method: 'POST', body: JSON.stringify(pet) }),
