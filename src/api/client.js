@@ -2,10 +2,12 @@ const isLocalhost =
   typeof window !== 'undefined' &&
   (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
-const API_BASE_URL = (
+const rawUrl = (
   import.meta.env.VITE_API_URL ||
   (isLocalhost ? 'http://localhost:5000/api' : 'https://petcare360-api.onrender.com/api')
-).replace(/\/$/, '');
+).trim().replace(/\/+$/, '');
+
+const API_BASE_URL = rawUrl.endsWith('/api') ? rawUrl : `${rawUrl}/api`;
 
 const request = async (endpoint, options = {}, timeoutMs = 65000) => {
   const controller = new AbortController();
