@@ -47,6 +47,29 @@ const formatAppointment = (doc) => {
   };
 };
 
+// 0. Base /api overview route so opening /api in browser shows live status instead of "Cannot GET /api"
+router.get('/', async (req, res) => {
+  await ensureDbConnected();
+  const db = getDbStatus();
+  res.json({
+    success: true,
+    name: 'PetCare360 Express + MongoDB Atlas API',
+    status: 'running',
+    db,
+    endpoints: [
+      '/api/health',
+      '/api/all',
+      '/api/pets',
+      '/api/clinics',
+      '/api/appointments',
+      '/api/health-records',
+      '/api/reminders',
+      '/api/resources',
+      '/api/admin/summary'
+    ]
+  });
+});
+
 // 1. Health & MongoDB Atlas Status Endpoint (auto-retries Atlas if disconnected)
 router.get('/health', async (req, res) => {
   await ensureDbConnected();
